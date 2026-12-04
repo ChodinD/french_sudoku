@@ -8,9 +8,16 @@ struct Sudoku {
 }
 
 fn main() {
+    /*let tests_passed: i32 = test();
+    if  tests_passed == 4 {println!("all tests passed.");}
+    else {println!("{} tests passed", tests_passed);}
     // let main_sudoku = Sudoku::random_generate();
     // println!("passed {} tests",test());
     let mut main_sudoku = Sudoku::random_generate();
+    main_sudoku.values[0] = main_sudoku.values[0];
+*/
+
+    let main_sudoku = Sudoku::random_generate();
 
     for i in 0..9 {
         for j in 0..9 {

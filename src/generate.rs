@@ -16,7 +16,7 @@ impl Sudoku {
             }
         }
 
-        new_sudoku.solve_sudoku();
+        new_sudoku.fill_sudoku();
 
         return new_sudoku;
     }
@@ -61,37 +61,68 @@ impl Sudoku {
         }
         return true;
     }
-    pub fn solve_square (&mut self, square: i32) -> bool {
-        let old_square_val = self.content[square as usize].clone();
-        let mut n_possibilities = 0;
 
-        for i in 1..10 as i8 {
-            self.content[square as usize] = i;
-            if self.validate_square(square) {
-                n_possibilities += 1;
+    pub fn get_possible_square_values (&self, square: i32) -> Vec<i8> {
+        let mut testing_sudoku = self.clone();
+        let mut possible_values: Vec<i8> = vec![];
+
+        for i in 1..10 {
+            testing_sudoku.content[square as usize] = i;
+            if testing_sudoku.validate_square(square) {
+                possible_values.push(i);
             }
         }
 
-        if !n_possibilities == 1 {
-            self.content[square as usize] = old_square_val;
-        }
-        return n_possibilities == 1;
+        return possible_values;
     }
-    pub fn solve_sudoku (&mut self) -> bool {
-        let mut fails = 1; //set to 1 at start for the while loop to start at all
-        let mut last_fails = 0;
 
-        while fails < 0 {
+    pub fn fill_sudoku (&mut self) -> bool {
+        let mut traceback: Vec<[usize; 2]> = vec![];
+        let mut blacklist: [Vec<i8>; 81] = std::array::from_fn(|_| Vec::new());
+//        for _ in 0..self.content.len() {
+        while self.content.contains(&(0 as i8)) {
+            let mut all_possible_square_values: Vec<Vec<i8>> = vec![];
+            let mut lowest_possibility_square: usize = 10;
             
-            last_fails = fails;
-            fails = 0;
-
-            for i in 0..SIZE.pow(4) {
-                if self.content[i as usize] == 0 {
-                    if !self.solve_square(i) {fails += 1;}
+            for square in 0..self.content.len() as i32 {
+                let mut to_push = self.get_possible_square_values(square);
+                for wrong_value in blacklist[square as usize].clone() {
+                    to_push.retain(|value| *value != wrong_value);
                 }
+                all_possible_square_values.push(to_push);
+            }
+
+            for square in 0..self.content.len() {
+                if self.content[square] != 0 {continue;}
+            
+                if all_possible_square_values[square].len() < lowest_possibility_square {lowest_possibility_square = square;}
+            }
+            
+            //println!("square {} has least possible values: {}", lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len());
+
+            if all_possible_square_values[lowest_possibility_square].len() == 0 {
+                //println!("STUCK! unstucking...");
+                self.unstuck(&mut traceback, &mut blacklist);
+            } else if all_possible_square_values[lowest_possibility_square].len() == 1 {
+                traceback.push([lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len()]);
+                self.content[lowest_possibility_square] = all_possible_square_values[lowest_possibility_square][0];
+            } else {
+                traceback.push([lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len()]);
+                self.content[lowest_possibility_square] = all_possible_square_values[lowest_possibility_square][rand::random_range(0..all_possible_square_values[lowest_possibility_square].len())];
             }
         }
+
         return true;
+    }
+
+    pub fn unstuck (&mut self, traceback: &mut Vec<[usize; 2]>, blacklist: &mut [Vec<i8>; 81]) {
+        while traceback[traceback.len()-1][1] == 1 {
+            traceback.remove(traceback.len()-1);
+            self.content[traceback[traceback.len()-1][0]] = 0;
+        }
+
+        blacklist[traceback[traceback.len()-1][0]].push(self.content[traceback[traceback.len()-1][0]]);
+        self.content[traceback[traceback.len()-1][0]] = 0;
+        traceback.remove(traceback.len()-1);
     }
 }
