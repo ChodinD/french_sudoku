@@ -83,32 +83,32 @@ impl Sudoku {
         while self.content.contains(&(0 as i8)) {
             let mut all_possible_square_values: Vec<Vec<i8>> = vec![];
             let mut lowest_possibility_square: usize = 10;
+            let mut lowest_possibility_square_n: usize = 10;
             
             for square in 0..self.content.len() as i32 {
                 let mut to_push = self.get_possible_square_values(square);
+                let old_push = to_push.clone();
                 for wrong_value in blacklist[square as usize].clone() {
                     to_push.retain(|value| *value != wrong_value);
                 }
+                if old_push != to_push {print!("removed smth on square {}: ", square); for i in old_push.clone() {print!(" {}", i);}print!(" -> "); for i in to_push.clone(){print!(" {}", i);} print!("\n"); print!("it's blacklist contains: "); for i in blacklist[square as usize].clone() {print!(" {}", i);} print!("\n");;}
                 all_possible_square_values.push(to_push);
             }
 
             for square in 0..self.content.len() {
                 if self.content[square] != 0 {continue;}
             
-                if all_possible_square_values[square].len() < lowest_possibility_square {lowest_possibility_square = square;}
+                if all_possible_square_values[square].len() < lowest_possibility_square_n {lowest_possibility_square = square; lowest_possibility_square_n = all_possible_square_values[square].len()}
             }
             
             //println!("square {} has least possible values: {}", lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len());
 
             if all_possible_square_values[lowest_possibility_square].len() == 0 {
-                //println!("STUCK! unstucking...");
+                println!("STUCK! unstucking...");
                 self.unstuck(&mut traceback, &mut blacklist);
-            } else if all_possible_square_values[lowest_possibility_square].len() == 1 {
+            } else /*if all_possible_square_values[lowest_possibility_square].len() == 1 */ {
                 traceback.push([lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len()]);
                 self.content[lowest_possibility_square] = all_possible_square_values[lowest_possibility_square][0];
-            } else {
-                traceback.push([lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len()]);
-                self.content[lowest_possibility_square] = all_possible_square_values[lowest_possibility_square][rand::random_range(0..all_possible_square_values[lowest_possibility_square].len())];
             }
         }
 
@@ -116,6 +116,9 @@ impl Sudoku {
     }
 
     pub fn unstuck (&mut self, traceback: &mut Vec<[usize; 2]>, blacklist: &mut [Vec<i8>; 81]) {
+            for i in traceback.clone() {
+                print!("{}", i[1])
+            } print!("\n");
         while traceback[traceback.len()-1][1] == 1 {
             traceback.remove(traceback.len()-1);
             self.content[traceback[traceback.len()-1][0]] = 0;
@@ -124,5 +127,8 @@ impl Sudoku {
         blacklist[traceback[traceback.len()-1][0]].push(self.content[traceback[traceback.len()-1][0]]);
         self.content[traceback[traceback.len()-1][0]] = 0;
         traceback.remove(traceback.len()-1);
+            for i in traceback.clone() {
+                print!("{}", i[1])
+            } print!("\n");
     }
 }
