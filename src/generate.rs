@@ -18,15 +18,7 @@ impl Sudoku {
         new_sudoku.fill_sudoku();
 
         return new_sudoku;
-    } /*
-    pub fn validate (&self) -> bool {
-        for sqr in 0..self.content.len() {
-            if !self.validate_square(sqr as i32) {
-                return false;
-            }
-        }
-        return true;
-    } */
+    }
     pub fn validate_square (&self, square: i32) -> bool { // this function is an ABOMINATION, but it works :)
         
         if self.content[square as usize] == 0 {return true;} // we dont validate empty squares, as they conflict with other empty squares
@@ -36,7 +28,6 @@ impl Sudoku {
 
             if (square+i)/(SIZE*SIZE) == square/(SIZE*SIZE) { // check if the row is the same, if not continue.
                 if self.content[(square+i) as usize] == self.content[square as usize] {
-                    //println!("row: sq: {} i: {}", square, i);
                     return false;
                 }
             }
@@ -44,7 +35,6 @@ impl Sudoku {
         for i in 0..(SIZE*SIZE) {   // validate column
             if i == square / (SIZE*SIZE) {continue;}
             if self.content[(square % (SIZE*SIZE) + i * (SIZE*SIZE)) as usize] == self.content[square as usize] {
-                //println!("col: sq: {}, i: {}", square, i);
                 return false;
             } 
         }
@@ -53,7 +43,6 @@ impl Sudoku {
         for x in 0..SIZE {
             for y in 0..SIZE {
                 if square != (((squad / SIZE) * SIZE.pow(3) + (squad % SIZE)*SIZE) + (y * SIZE.pow(2)) + x) && self.content[square as usize] == self.content[(((squad / SIZE) * SIZE.pow(3) + (squad % SIZE)*SIZE) + (y * 9) + x) as usize] {
-                    //println!("sqd: {} sqr: {} x: {}, y: {}, read: {}",squad, square, x, y,self.content[square as usize] == self.content[(((squad / SIZE) * SIZE.pow(3) + (squad % SIZE)*SIZE) + (y * 9) + x) as usize]);
                     return false;
                 }
             }
@@ -78,7 +67,6 @@ impl Sudoku {
     pub fn fill_sudoku (&mut self) -> bool {
         let mut traceback: Vec<[usize; 2]> = vec![];
         let mut blacklist: [Vec<i8>; 81] = std::array::from_fn(|_| Vec::new());
-//        for _ in 0..self.content.len() {
         while self.content.contains(&(0 as i8)) {
             let mut all_possible_square_values: Vec<Vec<i8>> = vec![];
             let mut lowest_possibility_square: usize = 10;
@@ -97,13 +85,9 @@ impl Sudoku {
             
                 if all_possible_square_values[square].len() < lowest_possibility_square_n {lowest_possibility_square = square; lowest_possibility_square_n = all_possible_square_values[square].len()}
             }
-            
-            //println!("square {} has least possible values: {}", lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len());
-
             if all_possible_square_values[lowest_possibility_square].len() == 0 {
-                //println!("STUCK! unstucking...");
                 self.unstuck(&mut traceback, &mut blacklist);
-            } else /*if all_possible_square_values[lowest_possibility_square].len() == 1 */ {
+            } else {
                 traceback.push([lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len()]);
                 self.content[lowest_possibility_square] = all_possible_square_values[lowest_possibility_square][0];
             }
@@ -113,9 +97,6 @@ impl Sudoku {
     }
 
     pub fn unstuck (&mut self, traceback: &mut Vec<[usize; 2]>, blacklist: &mut [Vec<i8>; 81]) {
-            for i in traceback.clone() {
-                print!("{}", i[1])
-            } print!("\n");
         while traceback[traceback.len()-1][1] == 1 {
             traceback.remove(traceback.len()-1);
             self.content[traceback[traceback.len()-1][0]] = 0;
@@ -124,8 +105,5 @@ impl Sudoku {
         blacklist[traceback[traceback.len()-1][0]].push(self.content[traceback[traceback.len()-1][0]]);
         self.content[traceback[traceback.len()-1][0]] = 0;
         traceback.remove(traceback.len()-1);
-            for i in traceback.clone() {
-                print!("{}", i[1])
-            } print!("\n");
     }
 }

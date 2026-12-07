@@ -25,22 +25,6 @@ fn main() {
             .map(|line| line.split(',').collect())
             .collect();
 
-    let main_sudoku_text = place_words(&main_sudoku, &vocabulary);
-
-    for i in 0..9 {
-        for j in 0..9 {
-            print!("{},",main_sudoku.content[j+i*9]);
-        }
-        print!("\n");
-    }
-
-    for i in 0..9 {
-        for j in 0..9 {
-            print!("{},",main_sudoku_text[j+i*9]);
-        }
-        print!("\n");
-    }
-
     write_to_file(&main_sudoku, &vocabulary);
 }
 
@@ -56,17 +40,6 @@ fn write_to_file (sudoku: &Sudoku, vocabulary: &Vec<Vec<&str>>) {
 }
 
 fn place_words(sudoku: &Sudoku, vocabulary: &Vec<Vec<&str>>) -> [String; 81] {
-    /*let _word_lookup_testing: [Vec<&str>; 9] = [
-        vec!["eins", "one", "uno","une"],
-        vec!["zwei", "two", "dos","deu"],
-        vec!["drei", "three", "tres","troi"],
-        vec!["vier", "four", "quatro","quatre"],
-        vec!["fünf", "five", "thinco","cinq"],
-        vec!["sechs", "six", "hexo","hexeur"],
-        vec!["sieben", "seven", "septo","septeur"],
-        vec!["acht", "eight", "octo","octeur"],
-        vec!["neun", "nine", "nino","nineur"]
-    ]; */
     let mut vocabulary_clone = vocabulary.clone();
     let mut word_lookup: [Vec<&str>; 9] = [vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![]];
 
