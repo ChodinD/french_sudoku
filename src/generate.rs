@@ -3,11 +3,10 @@ use rand;
 
 impl Sudoku {
     pub fn new() -> Sudoku {
-        return Sudoku { content: [0; SIZE.pow(4) as usize], values: [1,2,3,4,5,6,7,8,9] };
+        return Sudoku { content: [0; SIZE.pow(4) as usize] };
     }
     pub fn random_generate () -> Sudoku {
         let mut new_sudoku: Sudoku = Sudoku::new();
-
         for j in 0..3  as usize{
             for i in 0..9 as usize {
                 while !new_sudoku.validate_square(((i % 3 + 9*(i / 3)) + j*30) as i32) || new_sudoku.content[(i % 3 + 9*(i / 3)) + j*30] == 0 {
@@ -19,7 +18,7 @@ impl Sudoku {
         new_sudoku.fill_sudoku();
 
         return new_sudoku;
-    }
+    } /*
     pub fn validate (&self) -> bool {
         for sqr in 0..self.content.len() {
             if !self.validate_square(sqr as i32) {
@@ -27,7 +26,7 @@ impl Sudoku {
             }
         }
         return true;
-    }
+    } */
     pub fn validate_square (&self, square: i32) -> bool { // this function is an ABOMINATION, but it works :)
         
         if self.content[square as usize] == 0 {return true;} // we dont validate empty squares, as they conflict with other empty squares
@@ -87,11 +86,9 @@ impl Sudoku {
             
             for square in 0..self.content.len() as i32 {
                 let mut to_push = self.get_possible_square_values(square);
-                let old_push = to_push.clone();
                 for wrong_value in blacklist[square as usize].clone() {
                     to_push.retain(|value| *value != wrong_value);
                 }
-                if old_push != to_push {print!("removed smth on square {}: ", square); for i in old_push.clone() {print!(" {}", i);}print!(" -> "); for i in to_push.clone(){print!(" {}", i);} print!("\n"); print!("it's blacklist contains: "); for i in blacklist[square as usize].clone() {print!(" {}", i);} print!("\n");;}
                 all_possible_square_values.push(to_push);
             }
 
@@ -104,7 +101,7 @@ impl Sudoku {
             //println!("square {} has least possible values: {}", lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len());
 
             if all_possible_square_values[lowest_possibility_square].len() == 0 {
-                println!("STUCK! unstucking...");
+                //println!("STUCK! unstucking...");
                 self.unstuck(&mut traceback, &mut blacklist);
             } else /*if all_possible_square_values[lowest_possibility_square].len() == 1 */ {
                 traceback.push([lowest_possibility_square, all_possible_square_values[lowest_possibility_square].len()]);
